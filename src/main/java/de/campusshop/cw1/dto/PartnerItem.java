@@ -13,6 +13,6 @@ import java.math.BigDecimal;
 public record PartnerItem(
         @NotBlank String sku,
         String name,
-        @Min(1) int quantity,
+        @Min(0) int quantity,
         @NotNull @PositiveOrZero BigDecimal unitPrice) {
 }
