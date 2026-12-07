@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileOrderRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">order-import-service</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.cw1.repository</a> &gt; <span class="el_source">FileOrderRepository.java</span></div><h1>FileOrderRepository.java</h1><pre class="source lang-java linenums">package de.campusshop.cw1.repository;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.campusshop.cw1.config.StorageProperties;
+import de.campusshop.cw1.exception.StorageException;
+import de.campusshop.cw1.model.Order;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.actuate.endpoint.web.Link;
+import org.springframework.stereotype.Repository;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+import java.util.Objects;
+
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+
+/**
+ * JSON-file backed {@link OrderRepository}.
+ *
+ * &lt;p&gt;TODO (student): implement file persistence with Jackson {@code ObjectMapper} and
+ * {@code Path}/{@code Files} (Week 5; CW1 spec §5). Store &lt;b&gt;all orders in ONE file as a single
+ * JSON array&lt;/b&gt; — not one file per order. Suggested approach: hold the orders in the in-memory
+ * {@code ordersById} map for fast lookup and rewrite the whole array after each mutation, under the
+ * {@code lock}. Create the parent directory and an empty {@code []} file if missing; write
+ * atomically (temp file + {@code Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)}) so a crash never
+ * leaves a half-written store (Appendix D.2). Date serialisation is handled by the {@code ObjectMapper}
+ * configuration (Appendix D.3).
+ */
+@Repository
+public class FileOrderRepository implements OrderRepository {
+
+<span class="fc" id="L41">    private static final Logger log = LoggerFactory.getLogger(FileOrderRepository.class);</span>
+
+    private final ObjectMapper objectMapper;
+    private final Path storagePath;
+<span class="fc" id="L45">    private final Map&lt;String, Order&gt; ordersById = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L46">    private final Object lock = new Object();</span>
+
+<span class="fc" id="L48">    public FileOrderRepository(ObjectMapper objectMapper, StorageProperties properties) {</span>
+<span class="fc" id="L49">        this.objectMapper = objectMapper;</span>
+<span class="fc" id="L50">        this.storagePath = Path.of(properties.file());</span>
+<span class="fc" id="L51">    }</span>
+
+    /** Initialise the store: create parent dir + empty file if needed, then load existing orders. */
+    @PostConstruct
+    public void load() {
+<span class="fc" id="L56">        synchronized (lock) {</span>
+            try {
+<span class="fc" id="L58">                boolean fileExists = Files.exists(storagePath);</span>
+<span class="fc" id="L59">                List&lt;Order&gt; orders = readAll();</span>
+
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                if (!fileExists) {</span>
+<span class="fc" id="L62">                    writeAll(orders);</span>
+<span class="fc" id="L63">                    log.info(&quot;Created empty order store at {}&quot;, storagePath);</span>
+                }
+
+<span class="fc" id="L66">                ordersById.clear();</span>
+
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                for (Order order : orders) {</span>
+<span class="fc" id="L69">                    ordersById.put(order.orderId(), order);</span>
+<span class="fc" id="L70">                }</span>
+
+<span class="fc" id="L72">                log.info(&quot;Loaded {} orders from {}&quot;,</span>
+<span class="fc" id="L73">                        orders.size(), storagePath);</span>
+
+<span class="fc" id="L75">            } catch (StorageException e) {</span>
+<span class="fc" id="L76">                log.error(&quot;Failed to load order store from {}&quot;,</span>
+                        storagePath, e);
+<span class="fc" id="L78">                throw e;</span>
+<span class="fc" id="L79">            }</span>
+<span class="fc" id="L80">        }</span>
+<span class="fc" id="L81">    }</span>
+
+
+    @Override
+    public Order save(Order order) {
+<span class="fc" id="L86">        String orderId = order.orderId();</span>
+
+<span class="fc" id="L88">        synchronized (lock) {</span>
+<span class="fc" id="L89">            Map&lt;String, Order&gt; updatedOrders =</span>
+                    new LinkedHashMap&lt;&gt;(ordersById);
+<span class="fc" id="L91">            updatedOrders.put(orderId, order);</span>
+<span class="fc" id="L92">            writeAll(new ArrayList&lt;&gt;(updatedOrders.values()));</span>
+            // Update memory only after persistence succeeds
+<span class="fc" id="L94">            ordersById.clear();</span>
+<span class="fc" id="L95">            ordersById.putAll(updatedOrders);</span>
+<span class="fc" id="L96">            log.info(&quot;Successfully saved order {}&quot;, orderId);</span>
+<span class="fc" id="L97">            return order;</span>
+        }
+    }
+
+    /** Read the whole file into a list. A missing or empty file means an empty store ([]). */
+    private List&lt;Order&gt; readAll() {
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (!Files.exists(storagePath)) {</span>
+<span class="fc" id="L104">            log.debug(&quot;Order store does not exist at {}&quot;, storagePath);</span>
+<span class="fc" id="L105">            return new ArrayList&lt;&gt;();</span>
+        }
+
+        try {
+<span class="fc" id="L109">            String content = Files.readString(storagePath);</span>
+
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (content.isBlank()) {</span>
+<span class="fc" id="L112">                log.debug(&quot;Order store is empty at {}&quot;, storagePath);</span>
+<span class="fc" id="L113">                return new ArrayList&lt;&gt;();</span>
+            }
+
+<span class="fc" id="L116">            List&lt;Order&gt; orders = objectMapper.readValue(</span>
+                    content,
+<span class="fc" id="L118">                    new TypeReference&lt;List&lt;Order&gt;&gt;() {}</span>
+            );
+
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            return orders == null ? new ArrayList&lt;&gt;() : orders;</span>
+
+<span class="fc" id="L123">        } catch (IOException e) {</span>
+<span class="fc" id="L124">            throw new StorageException(</span>
+                    &quot;Could not read orders from &quot; + storagePath, e
+            );
+        }
+    }
+
+
+    /**
+     * Serialise the whole list and replace the file atomically.
+     */
+    private void writeAll(List&lt;Order&gt; orders) {
+<span class="fc" id="L135">        Path target = storagePath.toAbsolutePath();</span>
+<span class="fc" id="L136">        Path parent = target.getParent();</span>
+<span class="fc" id="L137">        Path tmp = null;</span>
+
+        try {
+<span class="fc" id="L140">            Files.createDirectories(parent);</span>
+<span class="fc" id="L141">            tmp = Files.createTempFile(parent, &quot;orders-&quot;, &quot;.json&quot;);</span>
+
+<span class="fc" id="L143">            objectMapper.writeValue(tmp.toFile(), orders);</span>
+<span class="fc" id="L144">            Files.move(</span>
+                    tmp,
+                    target,
+                    REPLACE_EXISTING,
+                    ATOMIC_MOVE
+            );
+<span class="fc" id="L150">            log.info(&quot;Successfully wrote {} orders to {}&quot;,</span>
+<span class="fc" id="L151">                    orders.size(), storagePath);</span>
+
+<span class="fc" id="L153">        } catch (IOException e) {</span>
+<span class="fc" id="L154">            log.error(&quot;Failed to save orders&quot;);</span>
+<span class="fc" id="L155">            throw new StorageException(</span>
+                    &quot;Could not write orders to &quot; + storagePath, e
+            );
+        } finally {
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (tmp != null) {</span>
+                try {
+<span class="fc" id="L161">                    Files.deleteIfExists(tmp);</span>
+<span class="nc" id="L162">                } catch (IOException e) {</span>
+<span class="nc" id="L163">                    log.warn(&quot;Could not delete temporary file {}&quot;, tmp, e);</span>
+<span class="fc" id="L164">                }</span>
+            }
+        }
+<span class="fc" id="L167">    }</span>
+
+    @Override
+    public Optional&lt;Order&gt; findById(String orderId) {
+<span class="fc" id="L171">        synchronized (lock) {</span>
+<span class="fc" id="L172">            Optional&lt;Order&gt; result =</span>
+<span class="fc" id="L173">                    Optional.ofNullable(ordersById.get(orderId));</span>
+
+<span class="fc" id="L175">            log.debug(&quot;Lookup for order {}: {}&quot;,</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">                    orderId, result.isPresent() ? &quot;found&quot; : &quot;not found&quot;);</span>
+
+<span class="fc" id="L178">            return result;</span>
+        }
+    }
+
+    @Override
+    public List&lt;Order&gt; findAll() {
+<span class="fc" id="L184">        synchronized (lock) {</span>
+<span class="fc" id="L185">            List&lt;Order&gt; result =</span>
+<span class="fc" id="L186">                    new ArrayList&lt;&gt;(ordersById.values());</span>
+
+<span class="fc" id="L188">            log.debug(&quot;Retrieved {} orders&quot;, result.size());</span>
+<span class="fc" id="L189">            return result;</span>
+        }
+    }
+
+    @Override
+    public List&lt;Order&gt; findByCustomerId(String customerId) {
+<span class="fc" id="L195">        synchronized (lock) {</span>
+<span class="fc" id="L196">            List&lt;Order&gt; result = ordersById.values()</span>
+<span class="fc" id="L197">                    .stream().filter(order -&gt; Objects.equals(order.customerId(), customerId)).toList();</span>
+<span class="fc" id="L198">            log.debug(&quot;Lookup for order with customer ID {}: {}&quot;,</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">                    customerId, result.isEmpty() ? &quot;not found&quot; : &quot;found&quot;);</span>
+<span class="fc" id="L200">            return result;</span>
+        }
+    }
+
+
+    @Override
+    public boolean deleteById(String orderId) {
+<span class="fc" id="L207">        synchronized (lock) {</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            if (!ordersById.containsKey(orderId)) {</span>
+<span class="fc" id="L209">                log.debug(&quot;Order {} not found for deletion&quot;, orderId);</span>
+<span class="fc" id="L210">                return false;</span>
+            }
+
+<span class="fc" id="L213">            Map&lt;String, Order&gt; updatedOrders =</span>
+                    new LinkedHashMap&lt;&gt;(ordersById);
+
+<span class="fc" id="L216">            updatedOrders.remove(orderId);</span>
+
+<span class="fc" id="L218">            writeAll(new ArrayList&lt;&gt;(updatedOrders.values()));</span>
+
+<span class="fc" id="L220">            ordersById.clear();</span>
+<span class="fc" id="L221">            ordersById.putAll(updatedOrders);</span>
+
+<span class="fc" id="L223">            log.info(&quot;Successfully deleted order {}&quot;, orderId);</span>
+<span class="fc" id="L224">            return true;</span>
+        }
+    }
+
+    @Override
+    public boolean existsByExternalOrderId(String externalOrderId) {
+<span class="fc" id="L230">        synchronized (lock) {</span>
+<span class="fc" id="L231">            boolean result = ordersById.values().stream()</span>
+<span class="fc" id="L232">                    .anyMatch(order -&gt;</span>
+<span class="fc" id="L233">                            Objects.equals(</span>
+<span class="fc" id="L234">                                    order.externalOrderId(),</span>
+                                    externalOrderId
+                            ));
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            log.info(&quot;Lookup for external order ID: {}&quot;, result ? &quot;found&quot; : &quot;not found&quot;);</span>
+<span class="fc" id="L238">            return result;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

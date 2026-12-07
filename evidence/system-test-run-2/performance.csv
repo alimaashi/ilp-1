@@ -1,0 +1,5 @@
+operation,samples,median_ms,p95_ms,max_ms,store_size
+POST /partner-orders,100,2.60,3.40,5.03,3000
+GET /orders,100,3.76,5.50,8.55,3000
+GET /orders/{id},100,0.30,0.54,1.02,3000
+DELETE /orders/{id},100,2.35,2.63,3.35,3000

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">order-import-service</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.cw1.service</a> &gt; <span class="el_source">OrderService.java</span></div><h1>OrderService.java</h1><pre class="source lang-java linenums">package de.campusshop.cw1.service;
+
+import de.campusshop.cw1.dto.OrderResponse;
+import de.campusshop.cw1.dto.PartnerOrderRequest;
+import de.campusshop.cw1.exception.DuplicateOrderException;
+import de.campusshop.cw1.exception.OrderNotFoundException;
+import de.campusshop.cw1.mapper.OrderMapper;
+import de.campusshop.cw1.model.Order;
+import de.campusshop.cw1.repository.OrderRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Coordinates order import, lookup and deletion. Business rules (id generation,
+ * duplicate detection, status assignment) live here, not in the controller.
+ *
+ * for you via constructor injection.
+ */
+@Service
+public class OrderService {
+
+<span class="fc" id="L27">    private static final Logger log = LoggerFactory.getLogger(OrderService.class);</span>
+
+    private final OrderRepository repository;
+    private final OrderMapper mapper;
+    private final Clock clock;
+
+<span class="fc" id="L33">    public OrderService(OrderRepository repository, OrderMapper mapper, Clock clock) {</span>
+<span class="fc" id="L34">        this.repository = repository;</span>
+<span class="fc" id="L35">        this.mapper = mapper;</span>
+<span class="fc" id="L36">        this.clock = clock;</span>
+<span class="fc" id="L37">    }</span>
+
+    public OrderResponse importOrder(PartnerOrderRequest request) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (repository.existsByExternalOrderId(request.partnerOrderId())) {</span>
+<span class="fc" id="L41">            log.warn(&quot;Order with same partner ID ({}) already exists&quot;, request.partnerOrderId());</span>
+<span class="fc" id="L42">            throw new DuplicateOrderException(request.partnerOrderId());</span>
+        }
+<span class="fc" id="L44">        String orderId = UUID.randomUUID().toString();</span>
+<span class="fc" id="L45">        Order order = mapper.toDomain(request, orderId, clock.instant());</span>
+<span class="fc" id="L46">        repository.save(order);</span>
+<span class="fc" id="L47">        log.info(&quot;Successfully imported order with partner ID {} with order ID {}&quot;, request.partnerOrderId(), order.orderId());</span>
+<span class="fc" id="L48">        return mapper.toResponse(order);</span>
+    }
+
+    /**
+     * Return all stored orders as response DTOs.
+     */
+    public List&lt;OrderResponse&gt; findAll() {
+<span class="fc" id="L55">        return repository.findAll()</span>
+<span class="fc" id="L56">                .stream()</span>
+<span class="fc" id="L57">                .map(mapper::toResponse)</span>
+<span class="fc" id="L58">                .toList();</span>
+    }
+
+    /**
+     * Return one order by id, or throw OrderNotFoundException.
+     */
+    public OrderResponse findById(String orderId) {
+<span class="fc" id="L65">        return repository.findById(orderId)</span>
+<span class="fc" id="L66">                .map(mapper::toResponse)</span>
+<span class="fc" id="L67">                .orElseThrow(() -&gt;</span>
+<span class="fc" id="L68">                        new OrderNotFoundException(orderId));</span>
+    }
+
+    /**
+     * Return all orders for a customer (an empty list is valid).
+     */
+    public List&lt;OrderResponse&gt; findByCustomerId(String customerId) {
+<span class="fc" id="L75">        return repository.findByCustomerId(customerId)</span>
+<span class="fc" id="L76">                .stream()</span>
+<span class="fc" id="L77">                .map(mapper::toResponse)</span>
+<span class="fc" id="L78">                .toList();</span>
+    }
+
+    /**
+     * Delete an order by id, or throw OrderNotFoundException.
+     */
+    public void deleteById(String orderId) {
+<span class="fc" id="L85">        boolean deleted = repository.deleteById(orderId);</span>
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!deleted) {</span>
+<span class="fc" id="L88">            throw new OrderNotFoundException(orderId);</span>
+        }
+<span class="fc" id="L90">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

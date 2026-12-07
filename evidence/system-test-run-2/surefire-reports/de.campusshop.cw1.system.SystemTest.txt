@@ -1,0 +1,18 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.cw1.system.SystemTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.121 s <<< FAILURE! -- in de.campusshop.cw1.system.SystemTest
+de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder -- Time elapsed: 0.118 s <<< FAILURE!
+java.lang.AssertionError: 
+[rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=6, 409=4, stored=6",
+    "round 2: 201=2, 409=8, stored=2",
+    "round 4: 201=3, 409=7, stored=3",
+    "round 5: 201=2, 409=8, stored=2",
+    "round 7: 201=3, 409=7, stored=3",
+    "round 10: 201=6, 409=4, stored=6"]
+	at de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder(SystemTest.java:318)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+

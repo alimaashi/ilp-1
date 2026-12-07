@@ -1,0 +1,97 @@
+== Building jar and image
+WARNING: current commit information was not captured by the build: failed to read current commit information with git rev-parse --is-inside-work-tree
+sha256:d5b628d8e914c7a0a2851726a068c1a4210b1f0ffed30fc670fa4fc8bb56c8e3
+== Starting container
+   service under test: http://localhost:55003
+== Waiting for /actuator/health
+   service is UP
+== Running system tests
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< de.campusshop:order-import-service >-----------------
+[INFO] Building order-import-service cw1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ order-import-service ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ order-import-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ order-import-service ---
+[INFO] skip non existing resourceDirectory /Users/alimaashimbayeva/ILP/ilp-cwk1/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ order-import-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ order-import-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.cw1.system.SystemTest
+[S3b] round 1: 201=6, 409=4, stored=6
+[S3b] round 2: 201=2, 409=8, stored=2
+[S3b] round 3: 201=1, 409=9, stored=1
+[S3b] round 4: 201=3, 409=7, stored=3
+[S3b] round 5: 201=2, 409=8, stored=2
+[S3b] round 6: 201=1, 409=9, stored=1
+[S3b] round 7: 201=3, 409=7, stored=3
+[S3b] round 8: 201=1, 409=9, stored=1
+[S3b] round 9: 201=1, 409=9, stored=1
+[S3b] round 10: 201=6, 409=4, stored=6
+[S2] seeded 2954 orders in 5.3 s (store now 3000)
+[S2] POST /partner-orders   n=100 median=2.6 ms p95=3.4 ms max=5.0 ms
+[S2] GET /orders            n=100 median=3.8 ms p95=5.5 ms max=8.5 ms
+[S2] GET /orders/{id}       n=100 median=0.3 ms p95=0.5 ms max=1.0 ms
+[S2] DELETE /orders/{id}    n=100 median=2.3 ms p95=2.6 ms max=3.4 ms
+[S2] results written to /Users/alimaashimbayeva/ILP/ilp-cwk1/target/system-test/performance.csv
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.121 s <<< FAILURE! -- in de.campusshop.cw1.system.SystemTest
+[ERROR] de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder -- Time elapsed: 0.118 s <<< FAILURE!
+java.lang.AssertionError: 
+[rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=6, 409=4, stored=6",
+    "round 2: 201=2, 409=8, stored=2",
+    "round 4: 201=3, 409=7, stored=3",
+    "round 5: 201=2, 409=8, stored=2",
+    "round 7: 201=3, 409=7, stored=3",
+    "round 10: 201=6, 409=4, stored=6"]
+	at de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder(SystemTest.java:318)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder:318 [rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=6, 409=4, stored=6",
+    "round 2: 201=2, 409=8, stored=2",
+    "round 4: 201=3, 409=7, stored=3",
+    "round 5: 201=2, 409=8, stored=2",
+    "round 7: 201=3, 409=7, stored=3",
+    "round 10: 201=6, 409=4, stored=6"]
+[INFO] 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.168 s
+[INFO] Finished at: 2026-12-07T16:30:11Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project order-import-service: There are test failures.
+[ERROR] 
+[ERROR] See /Users/alimaashimbayeva/ILP/ilp-cwk1/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

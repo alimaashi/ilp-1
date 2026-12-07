@@ -1,0 +1,27 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.cw1.system.SystemTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 8.083 s <<< FAILURE! -- in de.campusshop.cw1.system.SystemTest
+de.campusshop.cw1.system.SystemTest.s1_roundTripWithFloatingPointSensitivePrices -- Time elapsed: 0.197 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "Order not found: 8d1ee30b-fbf9-47d6-964e-11a018dde3c8"
+ but was: "Order not found: Order not found: 8d1ee30b-fbf9-47d6-964e-11a018dde3c8"
+	at de.campusshop.cw1.system.SystemTest.s1_roundTripWithFloatingPointSensitivePrices(SystemTest.java:215)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder -- Time elapsed: 0.121 s <<< FAILURE!
+java.lang.AssertionError: 
+[rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=2, 409=8, stored=2",
+    "round 3: 201=2, 409=8, stored=2",
+    "round 4: 201=2, 409=8, stored=2",
+    "round 5: 201=2, 409=8, stored=2",
+    "round 10: 201=2, 409=8, stored=2"]
+	at de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder(SystemTest.java:318)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+

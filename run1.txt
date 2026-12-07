@@ -1,0 +1,103 @@
+== Building jar and image
+sha256:ada3add35f51cbc25a9ca2992c311c64ff6ac816ab101d7c248c5713097c4443
+== Starting container
+   service under test: http://localhost:55000
+== Waiting for /actuator/health
+   service is UP
+== Running system tests
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< de.campusshop:order-import-service >-----------------
+[INFO] Building order-import-service cw1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ order-import-service ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ order-import-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ order-import-service ---
+[INFO] skip non existing resourceDirectory /Users/alimaashimbayeva/ILP/ilp-cwk1/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ order-import-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ order-import-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.cw1.system.SystemTest
+[S3b] round 1: 201=2, 409=8, stored=2
+[S3b] round 2: 201=4, 409=6, stored=4
+[S3b] round 3: 201=1, 409=9, stored=1
+[S3b] round 4: 201=1, 409=9, stored=1
+[S3b] round 5: 201=1, 409=9, stored=1
+[S3b] round 6: 201=1, 409=9, stored=1
+[S3b] round 7: 201=1, 409=9, stored=1
+[S3b] round 8: 201=1, 409=9, stored=1
+[S3b] round 9: 201=3, 409=7, stored=3
+[S3b] round 10: 201=1, 409=9, stored=1
+[S2] seeded 2964 orders in 5.5 s (store now 3000)
+[S2] POST /partner-orders   n=100 median=2.7 ms p95=3.7 ms max=6.0 ms
+[S2] GET /orders            n=100 median=3.7 ms p95=6.2 ms max=11.5 ms
+[S2] GET /orders/{id}       n=100 median=0.3 ms p95=0.4 ms max=1.0 ms
+[S2] DELETE /orders/{id}    n=100 median=2.4 ms p95=3.0 ms max=3.9 ms
+[S2] results written to /Users/alimaashimbayeva/ILP/ilp-cwk1/target/system-test/performance.csv
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 7.393 s <<< FAILURE! -- in de.campusshop.cw1.system.SystemTest
+[ERROR] de.campusshop.cw1.system.SystemTest.s1_roundTripWithFloatingPointSensitivePrices -- Time elapsed: 0.223 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "Order not found: 973b8e18-1fcc-4566-ab71-ce9cacc741f1"
+ but was: "Order not found: Order not found: 973b8e18-1fcc-4566-ab71-ce9cacc741f1"
+	at de.campusshop.cw1.system.SystemTest.s1_roundTripWithFloatingPointSensitivePrices(SystemTest.java:215)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+[ERROR] de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder -- Time elapsed: 0.118 s <<< FAILURE!
+java.lang.AssertionError: 
+[rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=2, 409=8, stored=2",
+    "round 2: 201=4, 409=6, stored=4",
+    "round 9: 201=3, 409=7, stored=3"]
+	at de.campusshop.cw1.system.SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder(SystemTest.java:318)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SystemTest.s1_roundTripWithFloatingPointSensitivePrices:215 
+expected: "Order not found: 973b8e18-1fcc-4566-ab71-ce9cacc741f1"
+ but was: "Order not found: Order not found: 973b8e18-1fcc-4566-ab71-ce9cacc741f1"
+[ERROR]   SystemTest.s3b_concurrentDuplicateImportsStoreExactlyOneOrder:318 [rounds where 10 identical concurrent imports did not result in exactly one stored order] 
+Expecting empty but was: ["round 1: 201=2, 409=8, stored=2",
+    "round 2: 201=4, 409=6, stored=4",
+    "round 9: 201=3, 409=7, stored=3"]
+[INFO] 
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.000 s
+[INFO] Finished at: 2026-12-07T16:22:31Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project order-import-service: There are test failures.
+[ERROR] 
+[ERROR] See /Users/alimaashimbayeva/ILP/ilp-cwk1/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
