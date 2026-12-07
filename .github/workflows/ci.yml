@@ -1,0 +1,85 @@
+# CI pipeline for the CampusShop order import service.
+# Written with AI assistance (time constraints) and reviewed.
+#
+# Job 1 (build-and-test): compile, unit + integration tests, JaCoCo coverage
+#        (and the coverage gate, once the jacoco "check" goal is in pom.xml).
+# Job 2 (system-tests): builds the Docker image and runs S1-S3 against it,
+#        started the same way as the auto-marker (dynamic port, env vars).
+#        Only runs if job 1 passes.
+
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:      # allows a manual run from the Actions tab
+
+jobs:
+  build-and-test:
+    name: Build, unit & integration tests, coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"        # must match <java.version> in pom.xml
+          cache: maven
+
+      - name: Build and run tests (with coverage)
+        # verify runs the tests, writes the JaCoCo report and applies the
+        # coverage check if one is configured. SystemTest skips itself here
+        # because SYSTEM_TEST_BASE_URL is not set.
+        run: mvn -B clean verify
+
+      - name: Upload test reports
+        if: always()                # also upload when tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+
+  system-tests:
+    name: System tests against Docker image
+    runs-on: ubuntu-latest
+    needs: build-and-test         # only run if the build and lower-level tests pass
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run system tests (S1-S3)
+        run: |
+          mkdir -p evidence
+          bash run_system_tests.sh 2>&1 | tee evidence/system-test-console.txt
+          exit "${PIPESTATUS[0]}"
+
+      - name: Upload system test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-test-evidence
+          path: |
+            evidence/system-test-console.txt
+            target/system-test/performance.csv
+            target/surefire-reports/
