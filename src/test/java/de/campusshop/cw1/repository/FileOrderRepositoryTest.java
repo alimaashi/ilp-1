@@ -34,6 +34,7 @@ class FileOrderRepositoryTest {
         return new FileOrderRepository(objectMapper, properties);
     }
 
+    // I17
     @Test
     void load_createsMissingFileAndLoadsEmptyStore() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -48,6 +49,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // I18
     @Test
     void load_treatsEmptyFileAsEmptyStore() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -59,6 +61,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // I18b
     @Test
     void load_treatsWhitespaceOnlyFileAsEmptyStore() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -70,6 +73,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // I18c
     @Test
     void load_treatsEmptyJsonArrayAsEmptyStore() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -82,6 +86,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // I18d
     @Test
     void load_treatsJsonNullAsEmptyStore() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -93,6 +98,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // I36
     @Test
     void load_readsOrdersFromJsonArray() throws Exception {
         Path file = tempDir.resolve("orders.json");
@@ -114,6 +120,7 @@ class FileOrderRepositoryTest {
         assertTrue(repository.findById("order-123").isPresent());
     }
 
+    // I33
     @Test
     void load_throwsStorageExceptionForInvalidJson() throws Exception {
         Path file = tempDir.resolve("orders.json");

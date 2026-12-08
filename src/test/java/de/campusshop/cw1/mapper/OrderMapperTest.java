@@ -39,8 +39,9 @@ class OrderMapperTest {
     }
 
 
-    // toDomain: IDs, metadata and item mapping
+// toDomain: IDs, metadata and item mapping
 
+    // U5, U6, U9
     @Test
     void toDomainComputesTotalAndCopiesIds() {
         PartnerOrderRequest request = requestWith(
@@ -67,6 +68,7 @@ class OrderMapperTest {
         );
     }
 
+    // U21
     @Test
     void toDomainUsesSuppliedOrderIdAndTimestampNotRequestValues() {
         PartnerOrderRequest request = requestWith(item("SKU-001", "Keyboard", 1, "10.00"));
@@ -80,6 +82,7 @@ class OrderMapperTest {
         assertThat(result.createdAt()).isEqualTo(otherTime);
     }
 
+    // U22
     @Test
     void toDomainAlwaysSetsStatusToImported() {
         Order result = map(requestWith(item("SKU-001", "Keyboard", 1, "10.00")));
@@ -87,6 +90,7 @@ class OrderMapperTest {
         assertThat(result.status()).isEqualTo(OrderStatus.IMPORTED);
     }
 
+    // U23
     @Test
     void toDomainPreservesItemOrder() {
         PartnerOrderRequest request = requestWith(
@@ -102,6 +106,7 @@ class OrderMapperTest {
                 .containsExactly("SKU-C", "SKU-A", "SKU-B");
     }
 
+    // U24
     @Test
     void toDomainKeepsDuplicateSkusAsSeparateLines() {
         PartnerOrderRequest request = requestWith(
@@ -119,6 +124,7 @@ class OrderMapperTest {
 
     // toDomain: total calculation
 
+    // U4, U6
     @Test
     void toDomainComputesTotalForSingleItem() {
         Order result = map(requestWith(item("SKU-003", "Monitor", 3, "19.99")));
@@ -130,6 +136,7 @@ class OrderMapperTest {
         );
     }
 
+    // U4
     @Test
     void toDomainComputesTotalForSingleItemWithQuantityOne() {
         Order result = map(requestWith(item("SKU-004", "Webcam", 1, "42.42")));
@@ -137,6 +144,7 @@ class OrderMapperTest {
         assertThat(result.totalAmount()).isEqualByComparingTo("42.42");
     }
 
+    // U7
     @Test
     void toDomainComputesZeroTotalWhenUnitPriceIsZero() {
         Order result = map(requestWith(item("SKU-FREE", "Free sticker", 5, "0.00")));
@@ -146,6 +154,7 @@ class OrderMapperTest {
         assertThat(result.items().get(0).unitPrice()).isEqualByComparingTo(BigDecimal.ZERO);
     }
 
+    // U7
     @Test
     void toDomainIgnoresZeroPricedItemInMixedOrder() {
         PartnerOrderRequest request = requestWith(
@@ -160,6 +169,7 @@ class OrderMapperTest {
         assertThat(result.items()).hasSize(2);
     }
 
+    // U8
     @Test
     void toDomainComputesExactTotalWhereDoubleMultiplicationFails() {
         Order result = map(requestWith(item("SKU-PEN", "Pen", 3, "0.10")));
@@ -167,6 +177,7 @@ class OrderMapperTest {
         assertThat(result.totalAmount()).isEqualByComparingTo("0.30");
     }
 
+    // U8
     @Test
     void toDomainComputesExactTotalWhereDoubleAdditionFails() {
         PartnerOrderRequest request = requestWith(
@@ -179,6 +190,7 @@ class OrderMapperTest {
         assertThat(result.totalAmount()).isEqualByComparingTo("0.30");
     }
 
+    // U8
     @Test
     void toDomainDoesNotAccumulateRoundingErrorsOverManyItems() {
         List<PartnerItem> items = new ArrayList<>();
@@ -193,6 +205,7 @@ class OrderMapperTest {
         assertThat(result.totalAmount()).isEqualByComparingTo("1.00");
     }
 
+    // U25
     @Test
     void toDomainComputesExactTotalForLargeValues() {
         PartnerOrderRequest request = requestWith(
@@ -207,6 +220,7 @@ class OrderMapperTest {
 
     // toResponse
 
+    // U1, U2, U3
     @Test
     void toResponseEchoesItems() {
         Order order = new Order(
@@ -239,6 +253,7 @@ class OrderMapperTest {
         );
     }
 
+    // U26
     @Test
     void toResponseCopiesTotalWithoutRecalculating() {
         // Stored total deliberately differs from the item sum
@@ -258,6 +273,7 @@ class OrderMapperTest {
         assertThat(result.totalAmount()).isEqualByComparingTo("99.99");
     }
 
+    // U27
     @Test
     void toResponseHandlesZeroTotalAndZeroPricedItem() {
         Order order = new Order(
@@ -278,6 +294,7 @@ class OrderMapperTest {
         );
     }
 
+    // U28
     @Test
     void toDomainThenToResponseKeepsAllValues() {
         PartnerOrderRequest request = requestWith(

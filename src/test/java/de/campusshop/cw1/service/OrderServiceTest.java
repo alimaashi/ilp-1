@@ -52,6 +52,7 @@ class OrderServiceTest {
         service = new OrderService(repository, new OrderMapper(), clock);
     }
 
+    // U11
     @Test
     void importOrderPersistsAndReturnsResponse() {
         PartnerOrderRequest request = createRequest();
@@ -92,6 +93,7 @@ class OrderServiceTest {
         assertThat(savedOrder.items()).hasSize(2);
     }
 
+    // U12
     @Test
     void importOrderRejectsDuplicatePartnerOrderId() {
         PartnerOrderRequest request = createRequest();
@@ -105,6 +107,7 @@ class OrderServiceTest {
         verify(repository, never()).save(any(Order.class));
     }
 
+    // U14
     @Test
     void findByIdThrowsWhenMissing() {
         String orderId = "missing-order-123";
@@ -117,6 +120,7 @@ class OrderServiceTest {
                 .hasMessageContaining(orderId);
     }
 
+    // U13
     @Test
     void findByIdReturnsResponseWhenFound() {
         Order order = createOrder();
@@ -137,6 +141,7 @@ class OrderServiceTest {
         assertThat(response.items()).hasSize(order.items().size());
     }
 
+    // U16
     @Test
     void findByCustomerIdReturnsEmptyListWhenNoOrdersExist() {
         String customerId = "customer-with-no-orders";
@@ -151,6 +156,7 @@ class OrderServiceTest {
         verify(repository).findByCustomerId(customerId);
     }
 
+    // U18
     @Test
     void deleteByIdThrowsWhenOrderDoesNotExist() {
         String orderId = "missing-order-123";
@@ -164,6 +170,7 @@ class OrderServiceTest {
         verify(repository).deleteById(orderId);
     }
 
+    // U17
     @Test
     void deleteByIdSucceedsWhenOrderExists() {
         String orderId = "existing-order-123";
@@ -175,6 +182,7 @@ class OrderServiceTest {
         verify(repository).deleteById(orderId);
     }
 
+    // U15
     @Test
     void findByCustomerIdReturnsThatCustomersOrders() {
         String customerId = "customer-456";
@@ -197,6 +205,7 @@ class OrderServiceTest {
         verify(repository).findByCustomerId(customerId);
     }
 
+    // U19
     @Test
     void findAllReturnsAllOrdersAsDtos() {
         Order first = createOrder("order-1", "partner-1", "customer-1");
@@ -224,6 +233,7 @@ class OrderServiceTest {
         verify(repository).findAll();
     }
 
+    // U20
     @Test
     void storageExceptionFromRepositoryIsPassedOn() {
         PartnerOrderRequest request = createRequest();
