@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">order-import-service</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.cw1.controller</a> &gt; <span class="el_source">OrderController.java</span></div><h1>OrderController.java</h1><pre class="source lang-java linenums">package de.campusshop.cw1.controller;
+
+import de.campusshop.cw1.dto.OrderResponse;
+import de.campusshop.cw1.dto.PartnerOrderRequest;
+import de.campusshop.cw1.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * REST API for the CampusShop order import service (Week 4).
+ *
+ * &lt;p&gt;The endpoints are already wired to the service layer — your work happens in
+ * {@link OrderService} (and below). Validation is triggered by {@code @Valid};
+ * not-found / duplicate are handled by {@link GlobalExceptionHandler}.
+ */
+@RestController
+public class OrderController {
+
+    private final OrderService service;
+
+<span class="fc" id="L30">    public OrderController(OrderService service) {</span>
+<span class="fc" id="L31">        this.service = service;</span>
+<span class="fc" id="L32">    }</span>
+
+    @PostMapping(&quot;/partner-orders&quot;)
+    public ResponseEntity&lt;OrderResponse&gt; importOrder(@Valid @RequestBody PartnerOrderRequest request) {
+<span class="fc" id="L36">        OrderResponse response = service.importOrder(request);</span>
+<span class="fc" id="L37">        return ResponseEntity.status(HttpStatus.CREATED).body(response);</span>
+    }
+
+    @GetMapping(&quot;/orders&quot;)
+    public List&lt;OrderResponse&gt; getAllOrders() {
+<span class="fc" id="L42">        return service.findAll();</span>
+    }
+
+    @GetMapping(&quot;/orders/{id}&quot;)
+    public OrderResponse getOrder(@PathVariable String id) {
+<span class="fc" id="L47">        return service.findById(id);</span>
+    }
+
+    @GetMapping(&quot;/orders/customer/{customerId}&quot;)
+    public List&lt;OrderResponse&gt; getOrdersByCustomer(@PathVariable String customerId) {
+<span class="fc" id="L52">        return service.findByCustomerId(customerId);</span>
+    }
+
+    @DeleteMapping(&quot;/orders/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteOrder(@PathVariable String id) {
+<span class="fc" id="L57">        service.deleteById(id);</span>
+<span class="fc" id="L58">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
